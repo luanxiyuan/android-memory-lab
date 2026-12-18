@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Android 内存验证台</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-mark">M<span>/</span>L</div>
+    <div class="brand-name">Memory Lab</div>
+    <p class="brand-description">Android 内存验证台</p>
+    <nav aria-label="主导航">
+      <button class="nav-item selected" data-view="capture"><span>01</span>采集工作台</button>
+      <button class="nav-item" data-view="history"><span>02</span>历史与对比</button>
+      <button class="nav-item" data-view="guide"><span>03</span>验证说明</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="connection"><i id="connection-dot"></i><span id="connection-status">正在连接本地服务</span></div><p>数据仅保存在本机<br>不上传设备日志或测试结果</p></div>
+  </aside>
+  <main>
+    <header class="page-header"><div><p class="eyebrow">ANDROID / MEMORY VERIFICATION</p><h1 id="page-title">把内存变化，留成证据。</h1><p id="page-subtitle">连接设备，按步骤操作，采集可追溯的验证报告。</p></div><div class="header-actions"><label class="language-picker"><span>Language / 语言</span><select id="language" aria-label="Language / 语言"><option value="zh">简体中文</option><option value="en">English</option></select></label><span id="run-badge" class="badge">未开始采集</span><button id="refresh" class="button secondary">刷新设备</button></div></header>
+    <div id="notification" role="status" aria-live="polite" hidden></div>
+    <section id="capture-view" class="view">
+      <section class="panel setup-panel">
+        <div class="section-heading"><div><h2>连接与轮次</h2><p>先核对设备、安装包与测试条件，再开始记录。</p></div><span class="small-label" id="adb-status">检查 ADB 中</span></div>
+        <div class="device-row"><label class="field device-select">Android 设备<select id="device"><option value="">等待发现设备</option></select></label><label class="field package-field">目标 App 包名<input id="package" placeholder="留空时识别当前前台 App，也可手动输入包名" spellcheck="false" autocomplete="off"></label><button id="inspect" class="button secondary">读取设备信息</button></div>
+        <div id="device-info" class="device-summary empty-line">连接手机并授权 USB 调试。多台设备时请明确选择一台。</div>
+        <form id="session-form">
+          <div class="form-grid">
+            <label class="field span-two">轮次名称<input id="name" value="Android 内存验证" required maxlength="120"></label>
+            <label class="field">版本角色<select id="role"><option value="baseline">修复前 / 基线</option><option value="patched">修复后</option></select></label>
+            <label class="field">重复轮次<input id="repetition" type="number" value="1" min="1" max="100" required></label>
+            <label class="field">采样间隔（秒）<input id="intervalSeconds" type="number" value="1" min="1" max="60" required></label>
+            <label class="field span-two">测试备注说明<textarea id="test-notes" rows="3" maxlength="10000" placeholder="可填写测试账号别名、数据规模、缓存状态、操作路径、特殊配置或外部诊断工具；无需固定格式，可留空。"></textarea></label>
+          </div>
+          <div class="setup-footer"><p>首次只读采样；开始后可手动触发冷启动。不会清数据或安装 App。</p><button id="start" class="button primary" type="submit">开始采集 <span>→</span></button></div>
+        </form>
+      </section>
+      <section id="live-panel" hidden>
+        <div class="live-heading"><div><h2>当前轮次 <span id="elapsed" class="mono">00:00</span></h2><p id="live-context"></p></div><button id="stop" class="button danger">结束采集并生成报告</button></div>
+        <div class="metric-grid" id="metrics"></div>
+        <section class="panel chart-panel"><div class="section-heading"><div><h2>内存时间线 <span class="unit">MiB</span></h2><p>缺失样本断线显示；PSS 与 Heap Alloc 使用不同口径。</p></div><div class="chart-legend"><span class="legend-pss">Total PSS</span><span class="legend-heap">Heap Alloc</span><span class="legend-gl">Graphics</span></div></div><div id="chart"></div><div class="chart-meta" id="chart-meta"></div></section>
+        <div class="work-grid"><section class="panel workflow"><div class="section-heading"><div><h2>操作向导</h2><p>按场景执行，主动记录阶段边界。</p></div></div><div class="workflow-layout"><div id="scenario-list" class="scenario-list"></div><div id="scenario-detail"></div></div></section>
+        <section class="panel checkpoints"><h2>检查点与人工观察</h2><div class="checkpoint-input"><input id="checkpoint-label" placeholder="例如：启动完成 / 业务操作结束" maxlength="600" aria-label="检查点名称"><button id="checkpoint" class="button secondary">记录</button></div><label class="field">测试备注说明<textarea id="notes" rows="3" maxlength="10000" placeholder="记录 heap dump、分配调用栈、异常现象或无法执行的步骤。"></textarea></label><p class="muted">备注会在保存场景结果、记录检查点或结束采集时保存。</p><div id="events" class="events"></div></section></div>
+        <section class="panel"><div class="section-heading"><div><h2>当前相关进程</h2><p>按包名与包名前缀关联，逐 PID 采样；其他名称的 renderer 可能不在范围内。</p></div><span id="combined" class="mono"></span></div><div class="table-wrap"><table><thead><tr><th>进程 / PID</th><th>Total PSS</th><th>Heap Alloc</th><th>Native PSS</th><th>状态</th></tr></thead><tbody id="processes"></tbody></table></div><div id="warnings"></div></section>
+      </section>
+    </section>
+    <section id="history-view" class="view" hidden><section class="panel"><div class="section-heading"><div><h2>轮次档案</h2><p>默认导出英文 HTML；右侧下拉可选择其他文件和记录操作。</p></div><button id="refresh-history" class="button secondary">刷新记录</button></div><div class="report-options"><label class="field baseline-picker">对比基线<select id="baseline"><option value="">不对比，仅生成单轮报告</option></select></label></div><p class="muted">选择基线后，其他轮次导出对比报告；该基线本身仍导出单轮报告。每个版本建议至少三轮。</p><div id="history-list"></div></section></section>
+    <section id="guide-view" class="view" hidden><section class="panel prose"><h2>一次可信的 OOM 验证</h2><p class="lead">先确认是哪一种内存，再讨论有没有改善。</p><ol><li><strong>准备一致的测试条件。</strong>核对设备、安装包、业务数据、缓存状态和屏幕方向；可在测试备注说明中补充业务数据与特殊条件。</li><li><strong>先采样，再执行操作。</strong>按向导验证启动、核心业务、前后台恢复或长时间使用，用检查点记录阶段边界。</li><li><strong>设备数据自动记录。</strong>设备与 App 版本、配置标志、内存、进程、前台 App 和屏幕旋转会自动采集；读取失败保留为缺失。</li><li><strong>业务结果需人工确认。</strong>请记录实际操作和检查点。账号数据、源码版本与外部工具状态无法通用识别。</li><li><strong>按同条件重复比较。</strong>建议每版至少三轮；使用 Profiler 或 Heap Dump 时，在备注记录工具、时机与证据路径，单独评估其开销。</li></ol>
+      <h3>指标口径</h3><div class="table-wrap"><table><thead><tr><th>指标</th><th>含义与限制</th></tr></thead><tbody><tr><td>Dalvik Heap Alloc</td><td>dumpsys 的 Dalvik Heap 行 Alloc 列；用来观察托管堆分配，不能等同于所有对象 retained size。</td></tr><tr><td>Java Heap PSS</td><td>App Summary 中的 PSS 记账值，不是 Java heap used，也不是堆上限使用率。</td></tr><tr><td>javaHeapUsedKb</td><td>只有 App 提供 OOM-BASELINE 埋点时才有。报告单独列出，不使用埋点中可能过期的 PSS。</td></tr><tr><td>Total PSS / RSS</td><td>整个进程的系统内存口径。达到 512 MiB 不代表 Java heap 到达 512 MiB。</td></tr><tr><td>Native / Graphics / GL</td><td>观察 bitmap、SDK 和渲染相关压力。它们的增长不能仅凭 Java heap dump 解释。</td></tr><tr><td>相关进程合计</td><td>同一采样轮内按名称识别的进程 PSS 求和，逐 PID 顺序采样；不跨会话相加，也不代表所有 SDK 进程。</td></tr></tbody></table></div>
+      <h3>连接与恢复</h3><p>连接设备并开启 USB 调试，解锁后点击「允许」。unauthorized 请重新授权；offline 请检查 USB 连接。多台设备必须手动选择。断连会保留缺失样本，重连同一 serial 后继续尝试；不会切到另一台设备。</p><h3>报告结论</h3><p>未观察到 OOM 不等于修复通过。报告保留人工结果、数据缺失及可比性提醒；最后仍需结合分配路径证据、三轮对比和业务回归作判断。</p><h3>本地数据</h3><p id="data-path"></p><p>报告为离线 HTML 和 Markdown，数据为 CSV / JSON，raw 目录保留原始证据。日志可能包含设备序列号与数据库路径，分享前请检查脱敏。</p></section></section>
+    <footer>Android Memory Lab <span>本机采集 · 人工操作 · 可追溯证据</span></footer>
+  </main>
+</body>
+</html>

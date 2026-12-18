@@ -1,0 +1,13 @@
+node_modules/
+data/
+*.log
+.DS_Store
+dist/
+.desktop-check.cjs
+# 真实设备采集产生的截图与示例报告（含序列号、包名等），不推送
+docs/internal/
+# 本地备份与打包产物
+*.tgz
+*.exe
+*.dmg
+*.sha256

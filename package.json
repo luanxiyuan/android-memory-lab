@@ -1,0 +1,23 @@
+{
+  "name": "android-memory-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地 Android 内存采集、引导验证与报告客户端",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/launch.mjs",
+    "web": "node src/server.mjs",
+    "check": "node --check src/server.mjs && node --check src/adb.mjs && node --check src/parsers.mjs && node --check src/session.mjs && node --check src/report.mjs && node --check public/app.js && node --check scripts/build-mac.mjs && node --check scripts/launch-mac.mjs && node --check scripts/open-web.mjs && node --check public/i18n.js && node --check public/translations.js && node --check public/profiles.js && node --check src/archive.mjs && node --check scripts/build-exe.mjs && node --check native/windows/main.cjs && node --check native/windows/preload.cjs && node --check scripts/launch.mjs",
+    "build:mac": "node scripts/build-mac.mjs",
+    "build:dmg": "node scripts/build-dmg.mjs",
+    "test": "node --test test/",
+    "build:exe": "node scripts/build-exe.mjs"
+  },
+  "type": "module",
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}
